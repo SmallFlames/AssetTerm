@@ -6,33 +6,31 @@
 
 面向效率的浏览器 SSH 工作空间。
 
-[English](README.md) · [Docker Hub](https://hub.docker.com/r/alrexone/assetterm) · [提交问题](https://github.com/SmallFlames/AssetTerm/issues)
+[English](README.md) · [Docker Hub](https://hub.docker.com/r/alrexone/assetterm) · [问题反馈](https://github.com/SmallFlames/AssetTerm/issues)
 
 </div>
 
+AssetTerm 不只是传统的 SSH 工具，而是一个专注效率的工作空间。它将资产、终端会话和文件传输整合在一起，减少上下文切换，让你专注当前任务。
+
 ![AssetTerm 登录页面](assets/login.jpg)
 
-AssetTerm 将资产、终端会话和文件传输整合在一个工作空间中，让你在管理多个系统时保留上下文，通过快捷操作专注于当前任务。
+## 为高效工作而设计
 
-AssetTerm 不只是传统的 SSH 工具，而是围绕效率设计的工作空间：从连接资产、切换会话，到传输文件，都尽量减少打断和重复操作。
+| Ctrl + K 快速查找与操作 | 四宫格与广播会话 |
+| --- | --- |
+| ![全局快捷搜索](assets/quick-search.jpg) | ![四宫格广播会话](assets/grid-before-demo.jpg) |
+| 搜索资产并直接进入会话。 | 多会话协作，将标签拖入窗格即可替换。[查看替换结果 →](assets/grid-after-demo.jpg) |
+| **文件中转站** | **快捷键设置** |
+| ![文件中转站](assets/transfer-station.jpg) | ![快捷键设置](assets/shortcuts.jpg) |
+| 在传输工作流中集中整理文件。 | 在设置中查看快捷键并检测冲突。 |
 
-![AssetTerm 资产管理页面，使用演示数据](assets/assets-demo.jpg)
+*截图使用隔离环境中的演示数据。分屏布局和拖拽替换状态来自实际操作；终端输出为模拟展示。*
 
-*资产管理页面使用演示数据和文档示例地址。*
+AssetTerm 还支持资产分组、SSH 凭据加密保存、主机身份检查、可选 TOTP 双因素认证、JSON Lines 日志和数据库迁移。目前中转站文件使用浏览器存储，其存储和生命周期设计仍在后续计划中。
 
-## 产品亮点
+## 快速启动
 
-- **集中管理资产**：通过分组整理 SSH 资产，在工作空间中快速连接。
-- **多会话协作**：使用标签页、分屏和会话切换，并可向选中的会话广播输入。
-- **上下文内传输文件**：在会话中上传和下载，状态栏展示传输进度。
-- **快捷键优先**：通过快捷键完成常用导航、会话与传输操作。
-- **账号与连接安全**：支持加密保存 SSH 凭据、主机身份检查、登录会话和可选 TOTP 双因素认证。
-- **便于运维**：提供 JSON Lines 后端日志、请求关联、数据库迁移及交互式 API 文档。
-- **灵活部署**：可运行内置 MySQL 的完整镜像，也可用轻量镜像连接外部 MySQL。
-
-## Docker 快速启动
-
-完整镜像包含前端、后端及 MySQL。下面的命令将服务启动在本机 `http://127.0.0.1:8888`：
+使用内置 MySQL 的完整镜像，启动后访问 `http://127.0.0.1:8888`：
 
 ```bash
 docker run -d \
@@ -44,70 +42,28 @@ docker run -d \
   alrexone/assetterm:1.1.0
 ```
 
-等待初始化完成后，使用管理员 `admin` 登录。初始密码由系统生成，可通过以下命令查看：
+初始化后使用 `admin` 登录。查看自动生成的密码及服务日志：
 
 ```bash
 docker exec assetterm cat /data/secrets/admin-password
+docker logs -f assetterm
 ```
 
-使用 `docker logs -f assetterm` 查看日志。请保留并备份 `assetterm-data` 数据卷，其中包含数据库、凭据加密密钥和实例信息。
+请保留并备份 `assetterm-data` 数据卷，其中包含数据库和凭据加密密钥。远程访问时，将 `ASSETTERM_ORIGIN` 设置为浏览器实际使用的协议、主机和端口，并在反向代理中配置 HTTPS 和 WebSocket 转发。
 
-远程访问时，将 `ASSETTERM_ORIGIN` 改为**浏览器实际访问的完整来源**，包含协议和端口，末尾不加斜杠。使用反向代理时请配置 HTTPS 和 WebSocket 转发；HTTP 不会加密登录信息和终端流量。
-
-### 镜像版本
-
-| 标签 | 内容 | 数据库 |
-| --- | --- | --- |
-| `1.1.0` | 完整应用 | 内置 MySQL 8.4 |
-| `latest` | 完整应用，当前指向 `1.1.0` | 内置 MySQL 8.4 |
-| `1.1.0-slim` | 不内置 MySQL 的应用镜像 | 需要外部 MySQL |
-
-当前镜像支持 Linux amd64。轻量版的外部数据库配置、管理员初始化和持久化密钥说明见 [Docker Hub 部署文档](https://hub.docker.com/r/alrexone/assetterm)。
+`1.1.0` 和 `latest` 内置 MySQL 8.4；`1.1.0-slim` 使用外部 MySQL。当前镜像支持 Linux amd64。轻量版启动命令和配置见 [Docker Hub](https://hub.docker.com/r/alrexone/assetterm)。
 
 ## 技术栈
 
-| 层次 | 技术 |
-| --- | --- |
-| 后端 | Rust、Axum、Tokio、SQLx、russh |
-| 前端 | React、TypeScript、Vite、xterm.js |
-| 数据 | MySQL、SQLx 数据库迁移 |
-| 接口 | HTTP API、WebSocket 终端与传输、OpenAPI / Swagger UI |
-| 部署 | Docker 完整版与轻量版镜像 |
+Rust · Axum · Tokio · SQLx · russh · MySQL · React · TypeScript · Vite · xterm.js · Docker
 
-服务启动时会检查并执行数据库迁移。`/docs.html` 是 API 文档，`/health` 和 `/ready` 分别用于进程及数据库就绪检查。目前中转站文件使用浏览器存储，其存储与生命周期设计仍在后续计划中。
-
-## 后端开发
-
-需要 Rust 1.100.1，以及可访问的 MySQL 8 数据库和具备迁移、读写权限的账号。以下示例用于启动后端服务。
-
-```bash
-export ASSETTERM_DB_HOST=127.0.0.1
-export ASSETTERM_DB_PORT=3306
-export ASSETTERM_DB_NAME=assetterm
-export ASSETTERM_DB_USER=assetterm
-export ASSETTERM_DB_PASSWORD='替换为数据库密码'
-export ASSETTERM_DB_TLS=required
-export ASSETTERM_ORIGIN=http://localhost:8080
-export ASSETTERM_BIND=127.0.0.1:8080
-export ASSETTERM_ADMIN_USERNAME=admin
-export ASSETTERM_ADMIN_PASSWORD='替换为至少12字节的初始管理员密码'
-export ASSETTERM_CREDENTIAL_ACTIVE_KEY=default
-export ASSETTERM_CREDENTIAL_KEYS='{"default":"替换为64位十六进制随机密钥"}'
-
-cargo run --locked --manifest-path server/Cargo.toml -- serve
-```
-
-可用 `openssl rand -hex 32` 生成密钥，请妥善保存。重新部署或恢复数据库时须使用原密钥，否则无法解密已保存的 SSH 凭据。空数据库会创建指定的管理员；已有用户不会被重置。可信本地测试数据库未启用 TLS 时，可显式设置 `ASSETTERM_DB_TLS=disabled`。
+工作空间使用 HTTP API 和 WebSocket 通信，交互式 OpenAPI 文档位于 `/docs.html`。
 
 ## 下一步计划
-
-以下为开发方向，暂不代表具体发布时间：
 
 - [ ] 完善 Transfer Station（中转站）的存储和生命周期设计。
 - [ ] 优化用户管理。
 - [ ] 增加多租户使用和权限管理。
 - [ ] 构建 Windows 客户端分支。
 
-## 反馈
-
-欢迎通过 [GitHub Issues](https://github.com/SmallFlames/AssetTerm/issues) 反馈问题或建议。提交前请移除密码、令牌、私钥和敏感基础设施信息。
+以上为计划方向，暂不代表具体发布时间。欢迎通过 [GitHub Issues](https://github.com/SmallFlames/AssetTerm/issues) 反馈；分享日志前请移除敏感信息。
