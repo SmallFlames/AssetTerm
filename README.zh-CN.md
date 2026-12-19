@@ -62,7 +62,7 @@ Rust · Axum · Tokio · SQLx · russh · MySQL · React · TypeScript · Vite �
 ## 下一步计划
 
 - [ ] 完善 Transfer Station（中转站）的存储和生命周期设计。
-- [ ] 优化用户管理。
+- [ ] 优化文件传输能力。
 - [ ] 增加多租户使用和权限管理。
 - [ ] 构建 Windows 客户端分支。
 
