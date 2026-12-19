@@ -10,11 +10,11 @@ An efficiency-focused SSH workspace for the browser.
 
 </div>
 
+![AssetTerm login page](assets/login.jpg)
+
 AssetTerm brings assets, terminal sessions and file transfers together in a single workspace. It is designed for the way people actually work across systems: keep context visible, move quickly with shortcuts, and stay focused on the task at hand.
 
 AssetTerm is more than a traditional SSH client. It is a workspace built around efficiency, from managing connections to working with multiple sessions and transferring files.
-
-> **Repository scope:** This public repository contains the Rust backend and database migrations. The frontend source is maintained separately. The Docker images provide the complete application.
 
 ## Highlights
 
@@ -74,7 +74,7 @@ The application starts by checking and applying database migrations. The API ref
 
 ## Backend development
 
-Requirements: Rust 1.100.1 and an accessible MySQL 8 database with migration and data access permissions. The example below starts the **backend only**; the frontend is not included in this repository.
+Requirements: Rust 1.100.1 and an accessible MySQL 8 database with migration and data access permissions. The following example starts the backend service.
 
 ```bash
 export ASSETTERM_DB_HOST=127.0.0.1
