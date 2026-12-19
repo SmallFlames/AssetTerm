@@ -1,35 +1,109 @@
-# AssetTerm Backend
+<div align="center">
 
-AssetTerm 的 Rust 后端，提供资产管理、SSH 会话、文件传输和账号等 API。此仓库仅包含后端源码及数据库迁移，不包含 Web 前端。
+# AssetTerm
 
-## 环境要求
+**Connect Assets. Focus on the Moment.**
 
-- Rust 1.100.1（与项目镜像的构建版本一致）
-- MySQL 8，预先创建数据库和用户，并授予数据库迁移及读写权限
+An efficiency-focused SSH workspace for the browser.
 
-## 启动
+[简体中文](README.zh-CN.md) · [Docker Hub](https://hub.docker.com/r/alrexone/assetterm) · [Report an issue](https://github.com/SmallFlames/AssetTerm/issues)
 
-以下为 Linux shell 示例。数据库地址须从运行后端的机器可访问；将占位值替换为实际配置：
+</div>
+
+AssetTerm brings assets, terminal sessions and file transfers together in a single workspace. It is designed for the way people actually work across systems: keep context visible, move quickly with shortcuts, and stay focused on the task at hand.
+
+AssetTerm is more than a traditional SSH client. It is a workspace built around efficiency, from managing connections to working with multiple sessions and transferring files.
+
+> **Repository scope:** This public repository contains the Rust backend and database migrations. The frontend source is maintained separately. The Docker images provide the complete application.
+
+## Highlights
+
+- **Assets within reach** — organize SSH assets into groups and connect from a central workspace.
+- **Multi-session workflow** — work with tabs, split panes, session switching and broadcast input across selected sessions.
+- **File transfers in context** — upload and download from a session, with transfer progress in the workspace status bar.
+- **Keyboard-first interaction** — use shortcuts for common navigation, session and transfer actions.
+- **Account and connection security** — encrypted saved SSH credentials, host identity checks, account sessions and optional TOTP two-factor authentication.
+- **Operational visibility** — JSON Lines backend logs, request correlation, database migrations and an interactive API reference.
+- **Flexible deployment** — run the complete image with its built-in MySQL, or use the slim image with an external MySQL database.
+
+## Quick start with Docker
+
+The full image includes the frontend, backend and MySQL. This example exposes AssetTerm on the local machine at `http://127.0.0.1:8888`:
+
+```bash
+docker run -d \
+  --name assetterm \
+  --restart unless-stopped \
+  -p 8888:8080 \
+  -v assetterm-data:/data \
+  -e ASSETTERM_ORIGIN=http://127.0.0.1:8888 \
+  alrexone/assetterm:1.1.0
+```
+
+Wait for initialization, then sign in as `admin`. Retrieve the generated initial password with:
+
+```bash
+docker exec assetterm cat /data/secrets/admin-password
+```
+
+View logs with `docker logs -f assetterm`. Keep and back up the `assetterm-data` volume: it contains the database, credential encryption key and instance information.
+
+For remote access, replace `ASSETTERM_ORIGIN` with the **exact browser-facing origin**, including scheme and port, without a trailing slash. Configure HTTPS and WebSocket forwarding when using a reverse proxy. Plain HTTP does not encrypt credentials or terminal traffic.
+
+### Image variants
+
+| Image tag | Contents | Database |
+| --- | --- | --- |
+| `1.1.0` | Complete application | Built-in MySQL 8.4 |
+| `latest` | Complete application; currently points to `1.1.0` | Built-in MySQL 8.4 |
+| `1.1.0-slim` | Application without bundled MySQL | External MySQL required |
+
+The images currently target Linux amd64. For the slim image's external database setup, administrator initialization and persistent credential key, see the [Docker Hub deployment instructions](https://hub.docker.com/r/alrexone/assetterm).
+
+## Technology
+
+| Layer | Stack |
+| --- | --- |
+| Backend | Rust, Axum, Tokio, SQLx, russh |
+| Frontend | React, TypeScript, Vite, xterm.js |
+| Data | MySQL; SQLx migrations |
+| Interface | HTTP API, WebSocket terminal and transfers, OpenAPI / Swagger UI |
+| Deployment | Docker; full and slim images |
+
+The application starts by checking and applying database migrations. The API reference is available at `/docs.html`; `/health` and `/ready` provide process and database readiness checks. The Transfer Station currently uses browser storage; its storage and lifecycle design are planned for further development.
+
+## Backend development
+
+Requirements: Rust 1.100.1 and an accessible MySQL 8 database with migration and data access permissions. The example below starts the **backend only**; the frontend is not included in this repository.
 
 ```bash
 export ASSETTERM_DB_HOST=127.0.0.1
 export ASSETTERM_DB_PORT=3306
 export ASSETTERM_DB_NAME=assetterm
 export ASSETTERM_DB_USER=assetterm
-export ASSETTERM_DB_PASSWORD='替换为数据库密码'
+export ASSETTERM_DB_PASSWORD='replace-with-database-password'
 export ASSETTERM_DB_TLS=required
 export ASSETTERM_ORIGIN=http://localhost:8080
 export ASSETTERM_BIND=127.0.0.1:8080
 export ASSETTERM_ADMIN_USERNAME=admin
-export ASSETTERM_ADMIN_PASSWORD='替换为至少12字节的初始管理员密码'
+export ASSETTERM_ADMIN_PASSWORD='replace-with-a-password-of-at-least-12-bytes'
 export ASSETTERM_CREDENTIAL_ACTIVE_KEY=default
-export ASSETTERM_CREDENTIAL_KEYS='{"default":"替换为64位十六进制随机密钥"}'
+export ASSETTERM_CREDENTIAL_KEYS='{"default":"replace-with-64-hexadecimal-characters"}'
 
 cargo run --locked --manifest-path server/Cargo.toml -- serve
 ```
 
-可通过 `openssl rand -hex 32` 生成凭据加密密钥。请安全保存密钥；重新部署或恢复数据库时须使用原密钥，否则无法解密保存的 SSH 凭据。`ASSETTERM_DB_TLS` 默认要求 TLS；本机可信测试环境如未启用 TLS，可显式设为 `disabled`。
+Generate a key with `openssl rand -hex 32` and keep it safe. Reuse the same key when restoring the database or redeploying, or saved SSH credentials cannot be decrypted. On a new database the specified administrator is created; existing users are not reset. For a trusted local test database without TLS, explicitly set `ASSETTERM_DB_TLS=disabled`.
 
-后端启动时自动检查并执行 `migrations/` 中的数据库迁移。新数据库使用指定的管理员账号和密码初始化；已有用户不会被重置。`/health` 和 `/ready` 分别检查进程及数据库状态，OpenAPI 文档位于 `/docs.html`。静态前端文件未包含在本仓库中，因此仅启动后端不会提供完整 Web 页面。
+## Roadmap
 
-后端日志使用 JSON Lines。请勿将真实密码、数据库配置或加密密钥提交到仓库。
+These items are planned and are not promises of a release date:
+
+- [ ] Complete the Transfer Station storage and lifecycle design.
+- [ ] Improve user management.
+- [ ] Add multi-tenancy and permission management.
+- [ ] Build a Windows client branch.
+
+## Feedback
+
+Bug reports and feature suggestions are welcome through [GitHub Issues](https://github.com/SmallFlames/AssetTerm/issues). Please remove credentials, tokens, private keys and sensitive infrastructure details from reports and logs before sharing them.
