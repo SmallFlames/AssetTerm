@@ -62,7 +62,7 @@ The HTTP API and WebSocket channels support the workspace; the interactive OpenA
 ## Roadmap
 
 - [ ] Complete Transfer Station storage and lifecycle design.
-- [ ] Improve user management.
+- [ ] Improve file transfer capabilities.
 - [ ] Add multi-tenancy and permission management.
 - [ ] Build a Windows client branch.
 
