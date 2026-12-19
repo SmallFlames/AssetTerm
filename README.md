@@ -16,6 +16,10 @@ AssetTerm brings assets, terminal sessions and file transfers together in a sing
 
 AssetTerm is more than a traditional SSH client. It is a workspace built around efficiency, from managing connections to working with multiple sessions and transferring files.
 
+![AssetTerm asset management with example data](assets/assets-demo.jpg)
+
+*Asset management shown with example data and documentation-only IP addresses.*
+
 ## Highlights
 
 - **Assets within reach** — organize SSH assets into groups and connect from a central workspace.
