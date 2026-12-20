@@ -24,7 +24,7 @@ AssetTerm is more than a traditional SSH client. It brings assets, terminal sess
 | ![Transfer Station](assets/transfer-station.jpg) | ![Keyboard shortcuts](assets/shortcuts.jpg) |
 | Organize files alongside your transfer workflow. | Discover shortcuts and check for conflicts in Settings. |
 
-*Screenshots use isolated demo data. The split-screen layout and drag replacement were captured in the app; terminal output is simulated for illustration.*
+*Screenshots include example data. The split-screen layout and drag replacement were captured in the app; some terminal output is simulated for illustration.*
 
 AssetTerm also supports grouped assets, encrypted SSH credentials, host identity checks, optional TOTP authentication, JSON Lines logs and database migrations. Transfer Station files currently use browser storage; its storage and lifecycle design are on the roadmap.
 
